@@ -78,3 +78,75 @@ func (this *LRUCache) TailNode() *LRUList {
 	this.RemoveNode(tailNode)
 	return tailNode
 }
+
+// 数组经典回顾
+func search(nums []int, target int) int {
+	l, r := 0, len(nums)-1
+	for l <= r {
+		mid := l + (r-l)/2
+		if nums[mid] == target {
+			return mid
+		} else if nums[mid] > target {
+			r = mid - 1
+		} else {
+			l = mid + 1
+		}
+	}
+	return -1
+}
+
+// 搜索插入的位置
+func searchInsert(nums []int, target int) int {
+	l, r := 0, len(nums)-1
+	for l <= r {
+		mid := l + (r-l)/2
+		if nums[mid] == target {
+			return mid
+		} else if nums[mid] > target {
+			r = mid - 1
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+
+// 查找第一个和最后一个元素
+func searchRange(nums []int, target int) []int {
+	lIndex := rangeUse(nums, target)
+	if lIndex == len(nums) || nums[lIndex] != target {
+		return []int{-1, -1}
+	}
+	rIndex := rangeUse(nums, target+1) - 1
+	return []int{lIndex, rIndex}
+}
+
+func rangeUse(nums []int, target int) int {
+	l, r := 0, len(nums)
+	for l < r {
+		mid := l + (r-l)/2
+		if nums[mid] >= target {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+
+// 移除元素
+func removeElement(nums []int, val int) int {
+	l, r := 0, len(nums)-1
+	for l <= r {
+		for l <= r && nums[l] != val {
+			l++
+		}
+		for l <= r && nums[r] == val {
+			r--
+		}
+		if l <= r {
+			nums[l], nums[r] = nums[r], nums[l]
+		}
+	}
+	return l
+}
