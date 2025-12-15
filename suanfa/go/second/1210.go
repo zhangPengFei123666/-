@@ -150,3 +150,19 @@ func removeElement(nums []int, val int) int {
 	}
 	return l
 }
+
+// 删除有序数组中的重复项
+func removeDuplicates(nums []int) int {
+	show := 1
+	if len(nums) == 0 {
+		return 0
+	}
+	for fast := 1; fast < len(nums); fast++ {
+		if nums[fast] == nums[fast-1] {
+			continue
+		}
+		nums[show] = nums[fast]
+		show++
+	}
+	return show
+}
