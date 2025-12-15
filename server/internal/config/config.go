@@ -7,13 +7,16 @@ import (
 
 // Config 全局配置结构体
 type Config struct {
-	Server    ServerConfig    `mapstructure:"server"`
-	MySQL     MySQLConfig     `mapstructure:"mysql"`
-	Redis     RedisConfig     `mapstructure:"redis"`
-	JWT       JWTConfig       `mapstructure:"jwt"`
-	Log       LogConfig       `mapstructure:"log"`
-	Scheduler SchedulerConfig `mapstructure:"scheduler"`
-	Executor  ExecutorConfig  `mapstructure:"executor"`
+	Server     ServerConfig     `mapstructure:"server"`
+	MySQL      MySQLConfig      `mapstructure:"mysql"`
+	Redis      RedisConfig      `mapstructure:"redis"`
+	JWT        JWTConfig        `mapstructure:"jwt"`
+	Log        LogConfig        `mapstructure:"log"`
+	Scheduler  SchedulerConfig  `mapstructure:"scheduler"`
+	Executor   ExecutorConfig   `mapstructure:"executor"`
+	Tracing    TracingConfig    `mapstructure:"tracing"`
+	Kafka      KafkaConfig      `mapstructure:"kafka"`
+	ClickHouse ClickHouseConfig `mapstructure:"clickhouse"`
 }
 
 // ServerConfig 服务器配置
@@ -99,6 +102,41 @@ type ExecutorConfig struct {
 	MaxConcurrent     int    `mapstructure:"max_concurrent"`
 	LogBatchSize      int    `mapstructure:"log_batch_size"`
 	LogFlushInterval  int    `mapstructure:"log_flush_interval"`
+}
+
+// TracingConfig OpenTelemetry链路追踪配置
+type TracingConfig struct {
+	Enable      bool   `mapstructure:"enable"`
+	ServiceName string `mapstructure:"service_name"`
+	Endpoint    string `mapstructure:"endpoint"`
+	Environment string `mapstructure:"environment"`
+}
+
+// KafkaConfig Kafka消息队列配置
+type KafkaConfig struct {
+	Enable  bool     `mapstructure:"enable"`
+	Brokers []string `mapstructure:"brokers"`
+	Version string   `mapstructure:"version"`
+	Topics  Topics   `mapstructure:"topics"`
+}
+
+// Topics Kafka主题配置
+type Topics struct {
+	TaskTrigger     string `mapstructure:"task_trigger"`
+	TaskResult      string `mapstructure:"task_result"`
+	TaskLog         string `mapstructure:"task_log"`
+	TaskAlarm       string `mapstructure:"task_alarm"`
+	InstanceArchive string `mapstructure:"instance_archive"`
+}
+
+// ClickHouseConfig ClickHouse数据分析配置
+type ClickHouseConfig struct {
+	Enable   bool   `mapstructure:"enable"`
+	Host     string `mapstructure:"host"`
+	Port     int    `mapstructure:"port"`
+	Database string `mapstructure:"database"`
+	Username string `mapstructure:"username"`
+	Password string `mapstructure:"password"`
 }
 
 // 全局配置实例

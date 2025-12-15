@@ -1,0 +1,124 @@
+# 分布式任务跑批系统配置文件 - 示例
+
+server:
+  mode: debug  # debug/release/test
+  port: 8080
+  name: distributed-scheduler
+
+# MySQL配置
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  username: root
+  password: 123456root
+  database: distributed_scheduler
+  charset: utf8mb4
+  max_idle_conns: 10
+  max_open_conns: 100
+  log_mode: true
+
+# Redis配置
+redis:
+  host: 127.0.0.1
+  port: 6379
+  password: ""
+  db: 0
+  pool_size: 100
+
+# JWT配置
+jwt:
+  secret: distributed-scheduler-secret-key-2024  # 生产环境请修改为随机强密码
+  expire: 86400  # 过期时间(秒) 24小时
+  issuer: distributed-scheduler
+
+# 日志配置
+log:
+  level: debug  # debug/info/warn/error
+  format: console  # console/json
+  output: stdout  # stdout/file
+  file_path: ./logs/app.log
+  max_size: 100  # MB
+  max_backups: 10
+  max_age: 30  # days
+  compress: true
+
+# 调度器配置
+scheduler:
+  enable: true
+  # 时间轮配置
+  time_wheel:
+    slot_num: 3600      # 槽位数量
+    interval: 1000      # 时间间隔(毫秒)
+  # 触发器线程池
+  trigger_pool_size: 200
+  # 预读取时间(秒)
+  pre_read_time: 5
+
+# 执行器配置
+executor:
+  enable: true
+  app_name: default-executor
+  host: 127.0.0.1
+  port: 9090
+  # 心跳间隔(秒)
+  heartbeat_interval: 30
+  # 最大并发任务数
+  max_concurrent: 100
+  # 日志批量提交大小
+  log_batch_size: 100
+  # 日志提交间隔(毫秒)
+  log_flush_interval: 1000
+
+# OpenTelemetry链路追踪配置
+tracing:
+  enable: true                      # 是否启用链路追踪
+  service_name: distributed-scheduler
+  endpoint: localhost:4317          # OTLP gRPC endpoint (Jaeger)
+  environment: development          # 环境标识：development/staging/production
+
+# Kafka消息队列配置
+kafka:
+  enable: true                      # 是否启用Kafka
+  brokers:
+    - localhost:9092                # Kafka broker地址列表
+  version: "3.6.0"                  # Kafka版本
+  topics:
+    task_trigger: task.trigger      # 任务触发事件
+    task_result: task.result        # 任务执行结果
+    task_log: task.log              # 任务日志
+    task_alarm: task.alarm          # 任务告警
+    instance_archive: task.instance.archive  # 实例归档
+
+# ClickHouse数据分析配置
+clickhouse:
+  enable: true                      # 是否启用ClickHouse
+  host: localhost
+  port: 9000                        # Native协议端口（非HTTP的8123）
+  database: distributed_scheduler
+  username: default
+  password: ""
+
+# ============================
+# 配置说明
+# ============================
+#
+# 1. 生产环境部署建议：
+#    - 修改JWT密钥为随机强密码
+#    - MySQL/Redis密码使用强密码
+#    - 将mode改为release
+#    - 日志level改为info或warn
+#
+# 2. 可观测性组件：
+#    - tracing.enable: 控制是否开启链路追踪
+#    - kafka.enable: 控制是否使用Kafka异步化
+#    - clickhouse.enable: 控制是否归档历史数据
+#
+# 3. 性能调优：
+#    - mysql.max_open_conns: 根据负载调整
+#    - redis.pool_size: 根据QPS调整
+#    - scheduler.trigger_pool_size: 根据任务量调整
+#
+# 4. Docker部署：
+#    - MySQL/Redis/Kafka/ClickHouse的host需改为容器名
+#    - 例如: mysql.host: scheduler-mysql
+#

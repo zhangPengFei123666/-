@@ -2,6 +2,7 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 
 	"distributed-scheduler/internal/handler"
 	"distributed-scheduler/internal/middleware"
@@ -17,6 +18,8 @@ func SetupRouter(mode string) *gin.Engine {
 	r.Use(middleware.Recovery())
 	r.Use(middleware.Logger())
 	r.Use(middleware.Cors())
+	r.Use(middleware.PrometheusMiddleware())          // Prometheus监控
+	r.Use(otelgin.Middleware("distributed-scheduler")) // OpenTelemetry链路追踪
 
 	// todo 初始化限流器
 	middleware.InitRateLimiter(100, 200) // 每秒100个请求，桶容量200

@@ -1,0 +1,150 @@
+{
+  "dashboard": {
+    "title": "分布式任务调度系统 - 总览",
+    "tags": ["distributed-scheduler", "overview"],
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 1,
+    "refresh": "10s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "任务执行成功率",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(rate(scheduler_task_execution_total{status=\"success\"}[5m])) / sum(rate(scheduler_task_execution_total[5m])) * 100",
+            "legendFormat": "成功率"
+          }
+        ],
+        "options": {
+          "reduceOptions": {
+            "values": false,
+            "calcs": ["lastNotNull"]
+          },
+          "graphMode": "area",
+          "colorMode": "value",
+          "unit": "percent"
+        }
+      },
+      {
+        "id": 2,
+        "title": "任务执行总数",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(scheduler_task_execution_total)",
+            "legendFormat": "总执行次数"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "在线执行器数量",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "scheduler_executor_total{status=\"online\"}",
+            "legendFormat": "在线执行器"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "时间轮任务数",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+        "targets": [
+          {
+            "expr": "scheduler_timewheel_task_count",
+            "legendFormat": "待执行任务"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "任务执行QPS",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+        "targets": [
+          {
+            "expr": "sum(rate(scheduler_task_execution_total[1m])) by (status)",
+            "legendFormat": "{{status}}"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "任务执行耗时（P95）",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(scheduler_task_execution_duration_seconds_bucket[5m])) by (le, task_name))",
+            "legendFormat": "{{task_name}}"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "HTTP请求QPS",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+        "targets": [
+          {
+            "expr": "sum(rate(scheduler_http_request_total[1m])) by (method, path)",
+            "legendFormat": "{{method}} {{path}}"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Goroutine池使用情况",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+        "targets": [
+          {
+            "expr": "scheduler_goroutine_pool_size",
+            "legendFormat": "池大小"
+          },
+          {
+            "expr": "scheduler_goroutine_pool_running",
+            "legendFormat": "运行中"
+          },
+          {
+            "expr": "scheduler_goroutine_pool_waiting",
+            "legendFormat": "等待中"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Kafka消息生产速率",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+        "targets": [
+          {
+            "expr": "sum(rate(scheduler_kafka_producer_total[1m])) by (topic, status)",
+            "legendFormat": "{{topic}} - {{status}}"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "数据库查询耗时（P95）",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(scheduler_db_query_duration_seconds_bucket[5m])) by (le, table))",
+            "legendFormat": "{{table}}"
+          }
+        ]
+      }
+    ]
+  }
+}
+

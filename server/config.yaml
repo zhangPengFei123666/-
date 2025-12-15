@@ -79,3 +79,32 @@ executor:
   # 日志提交间隔(毫秒)
   log_flush_interval: 1000
 
+# OpenTelemetry链路追踪配置
+tracing:
+  enable: true
+  service_name: distributed-scheduler
+  endpoint: localhost:4317  # OTLP gRPC endpoint (Jaeger)
+  environment: development
+
+# Kafka消息队列配置
+kafka:
+  enable: true
+  brokers:
+    - localhost:9092
+  version: "3.6.0"
+  topics:
+    task_trigger: task.trigger        # 任务触发事件
+    task_result: task.result           # 任务执行结果
+    task_log: task.log                 # 任务日志
+    task_alarm: task.alarm             # 任务告警
+    instance_archive: task.instance.archive  # 实例归档
+
+# ClickHouse数据分析配置
+clickhouse:
+  enable: true
+  host: localhost
+  port: 9000
+  database: distributed_scheduler
+  username: default
+  password: ""
+

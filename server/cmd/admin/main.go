@@ -10,11 +10,17 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/gin-gonic/gin"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+
 	"distributed-scheduler/internal/config"
 	"distributed-scheduler/internal/router"
+	"distributed-scheduler/pkg/clickhouse"
+	"distributed-scheduler/pkg/kafka"
 	"distributed-scheduler/pkg/logger"
 	"distributed-scheduler/pkg/mysql"
 	"distributed-scheduler/pkg/redis"
+	"distributed-scheduler/pkg/tracing"
 )
 
 var configFile = flag.String("config", "config.yaml", "配置文件路径，默认为config.yaml")
@@ -50,8 +56,62 @@ func main() {
 	}
 	defer redis.Close()
 
+	// 初始化OpenTelemetry链路追踪
+	shutdownTracing, err := tracing.InitTracing(&tracing.TracingConfig{
+		Enable:      cfg.Tracing.Enable,
+		ServiceName: cfg.Tracing.ServiceName,
+		Endpoint:    cfg.Tracing.Endpoint,
+		Environment: cfg.Tracing.Environment,
+	})
+	if err != nil {
+		logger.Warnf("初始化链路追踪失败: %v", err)
+	} else {
+		defer func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := shutdownTracing(ctx); err != nil {
+				logger.Errorf("关闭链路追踪失败: %v", err)
+			}
+		}()
+	}
+
+	// 初始化Kafka
+	if err := kafka.InitKafka(&kafka.KafkaConfig{
+		Enable:  cfg.Kafka.Enable,
+		Brokers: cfg.Kafka.Brokers,
+		Version: cfg.Kafka.Version,
+		Topics: kafka.Topics{
+			TaskTrigger:     cfg.Kafka.Topics.TaskTrigger,
+			TaskResult:      cfg.Kafka.Topics.TaskResult,
+			TaskLog:         cfg.Kafka.Topics.TaskLog,
+			TaskAlarm:       cfg.Kafka.Topics.TaskAlarm,
+			InstanceArchive: cfg.Kafka.Topics.InstanceArchive,
+		},
+	}); err != nil {
+		logger.Warnf("初始化Kafka失败: %v", err)
+	} else {
+		defer kafka.Close()
+	}
+
+	// 初始化ClickHouse
+	if err := clickhouse.InitClickHouse(&clickhouse.ClickHouseConfig{
+		Enable:   cfg.ClickHouse.Enable,
+		Host:     cfg.ClickHouse.Host,
+		Port:     cfg.ClickHouse.Port,
+		Database: cfg.ClickHouse.Database,
+		Username: cfg.ClickHouse.Username,
+		Password: cfg.ClickHouse.Password,
+	}); err != nil {
+		logger.Warnf("初始化ClickHouse失败: %v", err)
+	} else {
+		defer clickhouse.Close()
+	}
+
 	// 设置路由
 	r := router.SetupRouter(cfg.Server.Mode)
+
+	// Prometheus指标端点
+	r.GET("/metrics", gin.WrapH(promhttp.Handler()))
 
 	// 启动HTTP服务
 	addr := fmt.Sprintf(":%d", cfg.Server.Port)
@@ -86,3 +146,5 @@ func main() {
 
 	logger.Info("服务已关闭")
 }
+
+// admin / admin123
