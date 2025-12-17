@@ -166,3 +166,44 @@ func removeDuplicates(nums []int) int {
 	}
 	return show
 }
+
+func search2Range(nums []int, target int) []int {
+	l := rrErFenchaozhao(nums, target)
+	if l == len(nums) || nums[l] == target {
+		return []int{-1, -1}
+	}
+	r := rrErFenchaozhao(nums, target+1) - 1
+	return []int{l, r}
+}
+
+func rrErFenchaozhao(nums []int, target int) int {
+	l, r := 0, len(nums)-1
+	for l <= r {
+		mid := l + (r-l)/2
+		if nums[mid] >= target {
+			r = mid - 1
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+
+func minSubArrayLen(target int, nums []int) int {
+	// 长度最小的子数组
+	left, sum := 0, 0
+	ans := len(nums) + 1
+	for right, num := range nums {
+		sum += num
+		for sum >= target {
+			ans = min(ans, right-left+1)
+			sum -= nums[left]
+			left++
+		}
+		right++
+	}
+	if ans == len(nums)+1 {
+		return 0
+	}
+	return ans
+}
