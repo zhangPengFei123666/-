@@ -121,6 +121,21 @@ func search(nums []int, target int) int {
 	return res + 1
 }
 
+func searchErfen(nums []int, target int) int {
+	l, r := 0, len(nums)
+	for l < r {
+		mid := l + (r-l)/2
+		if nums[mid] == target {
+			return mid
+		} else if nums[mid] > target {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return -1
+}
+
 func searchRange(nums []int, target int) []int {
 	l := firstAndSecondErfen(nums, target)
 	if l == len(nums) || nums[l] != target {

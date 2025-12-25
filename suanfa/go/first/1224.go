@@ -1,5 +1,7 @@
 package first
 
+import "sort"
+
 func qremoveElements(head *ListNode, val int) *ListNode {
 	dummy := &ListNode{Next: head}
 	cur := dummy
@@ -50,4 +52,125 @@ func huanTestDemo(head *ListNode) *ListNode {
 		}
 	}
 	return nil
+}
+
+// 排序链表
+func hebingUse(l1, l2 *ListNode) *ListNode {
+	dummy := &ListNode{}
+	cur := dummy
+	for l1 != nil && l2 != nil {
+		if l1.Val < l2.Val {
+			cur.Next = l1
+			l1 = l1.Next
+		} else {
+			cur.Next = l2
+			l2 = l2.Next
+		}
+
+		cur = cur.Next
+	}
+	if l1 != nil {
+		cur.Next = l1
+	} else {
+		cur.Next = l2
+	}
+	return dummy.Next
+}
+
+func guiBing(head, tail *ListNode) *ListNode {
+	if head == nil {
+		return head
+	}
+	if head.Next == tail {
+		head.Next = nil
+		return head
+	}
+	show, fast := head, head
+	for fast != tail {
+		show = show.Next
+		fast = fast.Next
+		if fast != tail {
+			fast = fast.Next
+		}
+	}
+
+	return hebingUse(guiBing(head, show), guiBing(show, tail))
+}
+
+func sort1List(head *ListNode) *ListNode {
+	return guiBing(head, nil)
+}
+
+// 链表的倒数第n个节点
+func trainingPlan(head *ListNode, cnt int) *ListNode {
+	dummy := &ListNode{Next: head}
+	show, fast := dummy, dummy
+	for i := 0; i < cnt; i++ {
+		fast = fast.Next
+	}
+
+	for fast.Next != nil {
+		show = show.Next
+		fast = fast.Next
+	}
+	return show.Next
+}
+
+func shantrainingPlan(head *ListNode, cnt int) *ListNode {
+	dummy := &ListNode{Next: head}
+	show, fast := dummy, dummy
+	for i := 0; i < cnt; i++ {
+		fast = fast.Next
+	}
+
+	for fast.Next != nil {
+		show = show.Next
+		fast = fast.Next
+	}
+	show.Next = show.Next.Next
+	return dummy.Next
+}
+
+func twoSum(nums []int, target int) []int {
+	hMap := make(map[int]int, 0)
+	for i, num := range nums {
+		if v, ok := hMap[target-num]; ok {
+			return []int{i, v}
+		}
+		hMap[num] = i
+	}
+	return nil
+}
+
+// 三数之和
+func threeSum(nums []int) [][]int {
+	ans := make([][]int, 0)
+	sort.Ints(nums)
+	n := len(nums)
+	for i, x := range nums[0 : n-2] {
+		if i > 0 && x == nums[i-1] {
+			continue
+		}
+
+		l, r := i+1, n-1
+		for l < r {
+			sum := x + nums[l] + nums[r]
+			if sum > 0 {
+				r--
+			} else if sum < 0 {
+				l++
+			} else {
+				ans = append(ans, []int{x, nums[l], nums[r]})
+				l++
+				for l < r && nums[l] == nums[l-1] {
+					l++
+				}
+				r--
+				for l < r && nums[r] == nums[r+1] {
+					r--
+				}
+			}
+		}
+	}
+	return ans
 }
