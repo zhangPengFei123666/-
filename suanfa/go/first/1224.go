@@ -188,3 +188,61 @@ func fib(n int) int {
 	}
 	return dp[n]
 }
+
+// 合并k个链表
+func sortList1(head *ListNode) *ListNode {
+	return guibing(head, nil)
+}
+
+func guibing(head, tail *ListNode) *ListNode {
+	if head == nil {
+		return head
+	}
+	if head.Next == tail {
+		head.Next = nil
+		return head
+	}
+	fast, show := head, head
+	for fast != tail {
+		fast = fast.Next
+		show = show.Next
+		if fast != tail {
+			fast = fast.Next
+		}
+	}
+	return hebingLiang(guibing(head, show), guibing(show, tail))
+}
+
+func hebingLiang(l1, l2 *ListNode) *ListNode {
+	dummy := &ListNode{}
+	cur := dummy
+	for l1 != nil && l2 != nil {
+		if l1.Val < l2.Val {
+			cur.Next = l1
+			l1 = l1.Next
+		} else {
+			cur.Next = l2
+			l2 = l2.Next
+		}
+		cur = cur.Next
+	}
+	if l1 != nil {
+		cur.Next = l1
+	} else {
+		cur.Next = l2
+	}
+	return dummy.Next
+}
+
+func mergeKLists2(lists []*ListNode) *ListNode {
+	if len(lists) == 0 {
+		return nil
+	}
+	if len(lists) == 1 {
+		return lists[0]
+	}
+	m := len(lists)
+	l := lists[:m/2]
+	r := lists[m/2:]
+	return hebingLiang(mergeKLists2(l), mergeKLists2(r))
+}
