@@ -378,3 +378,29 @@ func removeElements(head *ListNode, val int) *ListNode {
 	}
 	return dummy.Next
 }
+
+func removeNthFromEnd(head *ListNode, n int) *ListNode {
+	dummy := &ListNode{Next: head}
+	fast, show := dummy, dummy
+	for i := 0; i < n; i++ {
+		fast = fast.Next
+	}
+	for fast.Next != nil {
+		show = show.Next
+		fast = fast.Next
+	}
+
+	return show.Next
+}
+
+func hasCycle(head *ListNode) bool {
+	show, fast := head, head
+	for fast != nil && fast.Next != nil {
+		show = show.Next
+		fast = fast.Next.Next
+		if show == fast {
+			return true
+		}
+	}
+	return false
+}
